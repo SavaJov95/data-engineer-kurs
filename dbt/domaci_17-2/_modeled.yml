@@ -1,0 +1,89 @@
+# Zadatak 3 – Dokumentacija
+# U postojećem fajlu _modeled.yml dodati dokumentaciju za
+# modele napravljene u ovom domaćem zadatku:
+#   1. fact_mesecne_dostave_po_zoni
+#   2.agg_dostave_po_nacinu_placanja
+#   3.agg_vrednost_po_sluzbi
+#   4.agg_dostave_po_zoni
+# Za svaki model:
+#   Napisati opis modela koji objašnjava šta predstavlja jedan red.
+#   Napisati opis za svaku kolonu.
+#   Navesti merne jedinice gde je potrebno.
+# Za incremental model posebno objasniti šta znači njegova
+# materijalizacija i kako se ponaša pri narednim pokretanjima.
+# Zatim pokrenuti modele i proveriti da li se opisi prikazuju u dbt
+# dokumentaciji.
+
+version: 2
+
+models:
+  - name: fact_dnevno_placanje
+    description: "fact model placanja po danima"
+    columns:
+      - name: datum_key
+        description: "jedinstven datum"
+      - name: vrednost_1
+        description: "ukupna vrednost izvrsenog placanja 1"
+      - name: vrednost_2
+        description: "ukupna vrednost izvrsenog placanja 2"
+      - name: vrednost_3
+        description: "ukupna vrednost izvrsenog placanja 3"
+      - name: broj_dostava
+        description: "ukupan broj dostava po datumu"
+
+  - name: fact_mesecne_dostave_po_zoni
+    description: "U pitanju je inkrementalna materijalizacija, tako da ukoliko tabela ne postoji model je pravi iz tabele fact_dostave a nakon toga svaki put proverava da li postoje nove dostave za tekuci ili pocetak novog meseca iz tabele fact_dostave a koje stizu svakodnevno u njoj. Svaki red u tabeli predstavlja agregatne vrednosti koje je ostvarila svaka zona svakog meseca"
+    columns:
+      - name: mesec_key
+        description: "mesec i godina izvrsenih isporuka u formatu: yyyy-MM"
+      - name: zona_key
+        description: "identifikator zone isporuka"
+      - name: broj_dostava
+        description: "ukupan broj izvsenih dostava po zoni i mesecu"
+      - name: ukupna_udaljenost_km
+        description: "zbir pređene distance prilikom dostava izražen u kilometrima a po zoni i mesecu"
+      - name: prosecna_udaljenost_km
+        description: "prosečna udaljenost u kilometrima, zaokružena na dve decimale"
+
+  - name: agg_dostave_po_nacinu_placanja
+    description: "u pitanju je view koji pravimo na osnovu tabele fact_dostave i svaki red predstavlja agregirane vrednosti po svakom nacinu placanja"
+    columns:
+      - name: payment_type
+        description: "svaki jedinstveni nacin placanja"
+      - name: broj_dostava
+        description: "ukupan broj izvsenih dostava po nacin placanja"
+      - name: ukupna_vrednost
+        description: "ukupna vrednost dostavljene robe placene odredjenim nacinom placanja"
+      - name: prosecna_vrednost_dostave
+        description: "prosecna vrednost dostavljene robe placene odredjenim nacinom placanja"
+      - name: procenat_u_ukupnom_broju
+        description: "procenat placenih dostava odredjenim nacinom placanja"
+
+  - name: agg_vrednost_po_sluzbi
+    description: "tabela koju pravimo na osnovu tabela dim_kurirska_sluzba i fact_dostave. Svaki red predstavlja agregirane vrednosti po svakoj kurirskoj sluzbi"
+    columns:
+      - name: naziv
+        description: "naziv kurirske sluzbe"
+      - name: broj_dostava
+        description: "ukupan broj izvsenih dostava od strane odredjene kurirske sluzbe"
+      - name: ukupno_naplaceno
+        description: "ukupan iznos naplacenih naknada za dostavu odredjene kurirske sluzbe"
+      - name: zona_1
+        description: "broj dostava za zonu 1"
+      - name: zona_2
+        description: "broj dostava za zonu 2"
+      - name: zona_3
+        description: "broj dostava za zonu 3"
+
+  - name: agg_dostave_po_zoni
+    description: "tabela koju pravimo na osnovu tabele fact_dostave. Svaki red predstavlja agregirane vrednosti po svakoj zoni"
+    columns:
+      - name: zona_key
+        description: "svaka jedinstvena zona isporuke"
+      - name: broj_dostava
+        description: "ukupan broj izvsenih dostava u okviru odredjene zone isporuke"
+      - name: prosecna_vrednost_dostave
+        description: "prosecna vrednost dostavljene robe u okviru odredjene zone isporuke"
+      - name: prosecno_trajanje_min
+        description: "prosecno trajanje izvsenih dostava u okviru odredjene zone isporuke"
+    
