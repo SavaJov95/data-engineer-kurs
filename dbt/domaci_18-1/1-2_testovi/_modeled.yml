@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: fact_dnevni_pregled_po_nacinu_placanja
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - datum_key
+              - payment_type
+    columns:
+      - name: datum_key
+        data_tests:
+          - not_null
+      - name: payment_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['1', '2', '3']

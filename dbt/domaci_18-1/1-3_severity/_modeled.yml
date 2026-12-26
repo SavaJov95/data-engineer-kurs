@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: fact_dnevni_pregled_po_nacinu_placanja
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - datum_key
+              - payment_type
+    columns:
+      - name: datum_key
+        data_tests:
+          - not_null
+      - name: payment_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['1', '2']
+              config:
+                severity: warn
+
+# Da li je test prošao ili dobio WARN? Test je dobio warn
+# Da li je dbt nastavio izvršavanje? Da sam imao modele koji zavise od ovog, i oni bi se izvrsili jer smo oznacili da dobijemo samo upozorenje
+# Koja je razlika u ponašanju kada se ukloni severity: warn? Tad po difoltu imamo error ako padne test i preskace se dalje izvrsavanje
